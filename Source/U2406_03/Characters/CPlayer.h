@@ -1,0 +1,94 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "Characters/IStatable.h"
+#include "Components/CStateComponent.h"
+#include "Components/CParkourComponent.h"
+#include "Components/CWeaponComponent.h"
+#include "GenericTeamAgentInterface.h"
+#include "CPlayer.generated.h"
+
+UCLASS()
+class U2406_03_API ACPlayer 
+	: public ACharacter
+	, public IIStatable
+	, public IGenericTeamAgentInterface
+{
+	GENERATED_BODY()
+
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Team")
+		uint8 TeamID = 1;
+
+private:
+	UPROPERTY(EditAnywhere, Category = "UserInterface")
+		TSubclassOf<class UCUserWidget_Player> UiClass;
+
+
+	UPROPERTY(EditAnywhere, Category = "Evade")
+		class UAnimMontage* BackstepMontage;
+
+private:
+	UPROPERTY(VisibleAnywhere)
+		class USpringArmComponent* SpringArm;
+
+	UPROPERTY(VisibleAnywhere)
+		class UCameraComponent* Camera;
+
+	UPROPERTY(VisibleAnywhere)
+		class USceneComponent* ArrowGroup;
+
+	UPROPERTY(VisibleAnywhere)
+		class UArrowComponent* Arrows[(int32)EParkourArrowType::Max];
+
+private:
+	UPROPERTY(VisibleAnywhere)
+		class UCWeaponComponent* Weapon;
+
+	UPROPERTY(VisibleAnywhere)
+		class UCMovementComponent* Movement;
+
+	UPROPERTY(VisibleAnywhere)
+		class UCTargetComponent* Target;
+
+	UPROPERTY(VisibleAnywhere)
+		class UCStateComponent* State;
+
+	UPROPERTY(VisibleAnywhere)
+		class UCParkourComponent* Parkour;
+
+public:
+	ACPlayer();
+
+protected:
+	virtual void BeginPlay() override;
+
+public:	
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	FGenericTeamId GetGenericTeamId() const override { return FGenericTeamId(TeamID); }
+
+private:
+	UFUNCTION()
+		void OnStateTypeChanged(EStateType InPrevType, EStateType InNewType);
+
+	UFUNCTION()
+		void OnWeaponTypeChanged(EWeaponType InPrevType, EWeaponType InNewType);
+
+private:
+	void OnEvade();
+	void Backstep();
+
+public:
+	void End_Backstep() override;
+
+private:
+	void OnSubAction();
+	void OffSubAction();
+
+public:
+	void Landed(const FHitResult& Hit) override;
+
+private:
+	class UCUserWidget_Player* UserInterface;
+};
